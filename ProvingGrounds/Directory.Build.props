@@ -1,0 +1,19 @@
+<Project>
+  <!--
+    One build, for the newest Meitou only (owner rule 2026-11-25): every project is net11.0, built with the .NET 11 SDK, against Meitou 0.27.0.
+    The mod, Core, Tests and Check all take these settings. GameDir is the game whose DLLs the mod and the check reference:
+      dotnet build -c Release ProvingGroundsMeitou.csproj                       against %LOCALAPPDATA%\Meitou\versions\0.27.0
+      dotnet build -c Release -p:GameDir=<folder> ProvingGroundsMeitou.csproj   another folder holding MeitouClient.dll (or set MEITOU_GAME_DIR)
+  -->
+  <PropertyGroup>
+    <LangVersion>latest</LangVersion>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <GameDir Condition="'$(GameDir)' == '' and '$(MEITOU_GAME_DIR)' != ''">$(MEITOU_GAME_DIR)</GameDir>
+    <GameDir Condition="'$(GameDir)' == ''">$(LOCALAPPDATA)\Meitou\versions\0.27.0</GameDir>
+    <!-- Nothing under any bin, obj or dist folder belongs to a project (a check's bin holds COPIES of game DLLs, which MSBuild would otherwise
+         offer as references ahead of GameDir), and references are never looked for among the project's own files. -->
+    <DefaultItemExcludes>$(DefaultItemExcludes);**/bin/**;**/obj/**;**/dist/**</DefaultItemExcludes>
+    <AssemblySearchPath_UseCandidateAssemblyFiles>false</AssemblySearchPath_UseCandidateAssemblyFiles>
+  </PropertyGroup>
+</Project>

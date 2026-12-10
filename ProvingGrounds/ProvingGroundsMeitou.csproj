@@ -1,0 +1,32 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    Proving Grounds for Meitou: one DLL (plus ProvingGrounds.Core.dll) for the newest Meitou only, net11.0 against Meitou 0.27.0 (GameDir,
+    Directory.Build.props). Build with the .NET 11 SDK: dotnet build -c Release ProvingGroundsMeitou.csproj. tools/package.py makes dist\.
+  -->
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <AssemblyName>ProvingGroundsMeitou</AssemblyName>
+    <RootNamespace>ProvingGrounds</RootNamespace>
+    <DefaultItemExcludes>$(DefaultItemExcludes);Core/**;Tests/**;Check/**;golden/**;upstream/**;tools/**;dist/**</DefaultItemExcludes>
+  </PropertyGroup>
+  <ItemGroup><ProjectReference Include="Core\ProvingGrounds.Core.csproj" /></ItemGroup>
+  <!-- task 2.8: PgCheck hooks reads Members and applies the mod's own patches (PgPatches) directly -->
+  <ItemGroup><InternalsVisibleTo Include="PgCheck" /></ItemGroup>
+  <!-- task 2.7: the build's local date and time for the startPlugin line (the C++ wrote __DATE__ " " __TIME__, Plugin.cpp:15-16) -->
+  <ItemGroup><AssemblyMetadata Include="BuildStamp" Value="$([System.DateTime]::Now.ToString('yyyy-MM-ddTHH:mm:ss'))" /></ItemGroup>
+
+  <!-- The game supplies these at run time (Private false): never ship them. -->
+  <ItemGroup>
+    <Reference Include="MeitouClient" HintPath="$(GameDir)\MeitouClient.dll" Private="false" />
+    <Reference Include="Meitou.Simulation" HintPath="$(GameDir)\Meitou.Simulation.dll" Private="false" />
+    <Reference Include="Meitou.Data" HintPath="$(GameDir)\Meitou.Data.dll" Private="false" />
+    <Reference Include="Meitou.Core" HintPath="$(GameDir)\Meitou.Core.dll" Private="false" />
+    <Reference Include="0Harmony" HintPath="$(GameDir)\0Harmony.dll" Private="false" />
+  </ItemGroup>
+
+  <Target Name="CheckGameDir" BeforeTargets="ResolveAssemblyReferences">
+    <Error Condition="!Exists('$(GameDir)\MeitouClient.dll')"
+           Text="No Meitou game at '$(GameDir)'. Build with -p:GameDir=&lt;folder holding MeitouClient.dll&gt; or set MEITOU_GAME_DIR." />
+    <Message Importance="high" Text="$(MSBuildProjectName): building against $(GameDir)" />
+  </Target>
+</Project>
