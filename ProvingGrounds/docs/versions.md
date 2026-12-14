@@ -1,7 +1,7 @@
 # Meitou versions (task 9.3d, 2026-11-17)
 
 **Since 0.3.0 (2026-11-25) the mod is built for the newest Meitou only (owner rule: nobody plays an older Meitou). Today: one net11.0 build
-against Meitou 0.27.0, `"apiVersion": 5`, `"gameVersion": ">=0.27.0"` (0.4.2). The sections before "Meitou 0.23.1 only
+against Meitou 0.28.2, `"apiVersion": 9`, `"gameVersion": ">=0.28.2"` (0.4.3). The sections before "Meitou 0.23.1 only
 (0.3.0)" are the history of 0.2.x, which ran one build on every game from 0.17.3.**
 
 Which Meitou games Proving Grounds for Meitou runs on, how that was checked, and what differs between them. Decision D1 says "Meitou
@@ -182,6 +182,18 @@ rebind differences as before (not new); RefCheck of both DLLs OK and JitAll 0 pr
 `START="Scratch Test"`): a fight to the death between a caged Dust Bandit and a squad member (released by its handler, walked to the ring, the
 bandit finished by the winner, the report right, no "Could not secure" message, unrated, Bloodsport during it and Ringside Aid after) and a
 plain rated knock-out bout between squad members.
+
+## Meitou 0.28.2 (0.4.3, 2026-12-14)
+
+Meitou 0.28 made room for multiplayer: the portrait atlas now has 64 cells, the squad bar's cells come from `PortraitBar.MemberCells()`, and
+the cells the game leaves free for other users come from `PortraitBar.SpareCells()` (`PortraitMembers()` is gone). On 0.28.2, 0.4.2 found no
+`PortraitMembers()`, so the fighters' portraits in the arena windows were off. 0.4.3 takes only the spare cells and shows a squad member in the
+cell the game already draws for it (`PortraitCells.Update` takes the usable set). `GameHost.Session` is now a `ClientSession`; the hook check
+accepts that. Built against 0.28.2, `"apiVersion": 9`, `"gameVersion": ">=0.28.2"`.
+
+**Checks of 0.4.3 (all on 0.28.2, 2026-12-14):** build 0 errors; unit tests 2,568 pass (the ScreenHostLogic ones 42 of 42, with the new
+`OnlyTheUsableCellsAreTaken`); `PgCheck
+hooks` 350 rows OK; `PgCheck ui` 2,580 PASS; JitAll 0 problems; the game's own mod loader in a headless game with the other code mods on.
 
 ## Meitou 0.27.0 (0.4.2, 2026-12-07)
 

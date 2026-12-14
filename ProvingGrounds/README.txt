@@ -1,8 +1,8 @@
-Proving Grounds for Meitou 0.4.2
+Proving Grounds for Meitou 0.4.3
 
 A C# port of Proving Grounds 1.3.4 by Shutori (Steam Workshop item 3774745195) for Meitou. Same rules, windows and texts: the
 arena, the Registry, Leaderboards, the reward shop, prisoner recruiting and the town arena of Scratch.
-Needs the newest Meitou: Meitou 0.27.0 or newer. Built and tested on Meitou 0.27.0.
+Needs the newest Meitou: Meitou 0.28.2 or newer. Built and tested on Meitou 0.28.2.
 
 REQUIRES the original mod
   This port brings no art or data of its own. It needs Proving Grounds (Workshop 3774745195) installed and enabled.

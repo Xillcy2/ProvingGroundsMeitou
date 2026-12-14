@@ -31,7 +31,10 @@ static class Portraits
     static int portraitCells = 32, dialogueNpcCell = 30;   // PortraitBar.PortraitCells / DialogueNpcCell, read once (Prepare)
     // compiled once (Prepare): no MethodInfo.Invoke, no boxing per frame. Bar(ui) = PlayerInterface.PortraitBar; the others take the bar.
     static Func<object, object>? bar;
-    static Func<object, int>? squadCount, portraitSize;
+    static Func<object, int>? portraitSize;
+    static Func<object, IReadOnlyList<(CharacterSnapshot Member, int Cell)>>? memberCells;   // PortraitBar.MemberCells() (Meitou 0.28)
+    static Func<object, IEnumerable<int>>? spareCells;                                      // PortraitBar.SpareCells() (Meitou 0.28)
+    static readonly HashSet<int> spare = [];
     static Func<object, bool>? talking;
     static Func<object, int, string>? portraitRect;
     static readonly PortraitRectCache<string> rects = new();   // PortraitRect(cell) per cell, for the current PortraitSize
@@ -56,9 +59,10 @@ static class Portraits
                 Members.PortraitBarProp), typeof(object)), ui).Compile();
             var b = Expression.Parameter(typeof(object), "bar");
             var typed = Expression.Convert(b, barType);
-            var members = Expression.Call(typed, Members.PortraitMembers!);   // IReadOnlyList<CharacterSnapshot>
-            squadCount = Expression.Lambda<Func<object, int>>(Expression.Property(Expression.Convert(members,
-                typeof(IReadOnlyCollection<>).MakeGenericType(members.Type.GetGenericArguments()[0])), "Count"), b).Compile();
+            memberCells = Expression.Lambda<Func<object, IReadOnlyList<(CharacterSnapshot Member, int Cell)>>>(Expression.Convert(
+                Expression.Call(typed, Members.MemberCells!), typeof(IReadOnlyList<(CharacterSnapshot Member, int Cell)>)), b).Compile();
+            spareCells = Expression.Lambda<Func<object, IEnumerable<int>>>(Expression.Convert(Expression.Call(typed, Members.SpareCells!),
+                typeof(IEnumerable<int>)), b).Compile();
             talking = Expression.Lambda<Func<object, bool>>(Expression.Property(Expression.Call(typed, Members.DialoguePortraitCharacters!), "HasValue"), b).Compile();
             portraitSize = Expression.Lambda<Func<object, int>>(Expression.Property(typed, Members.PortraitSize!), b).Compile();
             var cell = Expression.Parameter(typeof(int), "cell");
@@ -104,16 +108,20 @@ static class Portraits
             }
             if (wanted.Count == 0 && cells.Shown.Count == 0) return;   // nothing wanted, nothing held
 
-            int squad = 0, end = portraitCells;
-            if (wanted.Count > 0)
-            {
-                var pb = bar!(ScreenHost.Interface!);
-                squad = squadCount!(pb);   // PortraitMembers(): cells 0..Count-1
-                if (talking!(pb)) end = dialogueNpcCell;
-            }
+            int end = portraitCells;
             others.Clear();
             for (int i = 0; i < __result.Count; i++) others.Add((__result[i].Character, __result[i].Cell));   // the trading window's pairs
-            if (cells.Update(wanted, squad, end, others)) assigned = new Dictionary<CharacterId, int>(cells.Shown);
+            spare.Clear();
+            if (wanted.Count > 0)
+            {
+                // Meitou 0.28: a character the host already draws (the squad bar, the squads screen) is shown in its own cell; our windows take only
+                // the host's spare cells (no longer the cells after the squad bar's count: a character keeps its cell after it stops being shown).
+                var pb = bar!(ScreenHost.Interface!);
+                foreach (var (member, cell) in memberCells!(pb)) others.Add((member.Id, cell));
+                foreach (int cell in spareCells!(pb)) spare.Add(cell);
+                if (talking!(pb)) end = dialogueNpcCell;
+            }
+            if (cells.Update(wanted, 0, end, others, wanted.Count > 0 ? spare : null)) assigned = new Dictionary<CharacterId, int>(cells.Shown);
             var mine = cells.Pairs();
             if (mine.Count == 0) return;
             // the same input and the same pairs as the last call (FillPortraits and the trading window both ask each frame): the same output list

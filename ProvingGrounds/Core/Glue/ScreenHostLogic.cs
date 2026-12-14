@@ -327,8 +327,10 @@ public sealed class PortraitCells<TKey> where TKey : notnull
 
     /// <summary>Assigns cells for <paramref name="wanted"/> in [<paramref name="firstFree"/>, <paramref name="end"/>) around the cells
     /// <paramref name="others"/> (pairs another window already listed) hold; a wanted character <paramref name="others"/> already lists is shown in
-    /// its cell and gets none of the mod's. True when the cells or the shown cells changed.</summary>
-    public bool Update(IReadOnlyList<TKey> wanted, int firstFree, int end, IReadOnlyList<(TKey Key, int Cell)>? others = null)
+    /// its cell and gets none of the mod's. <paramref name="usable"/>, when given, is the only cells the mod may take (Meitou 0.28: the host's
+    /// spare cells, PortraitBar.SpareCells). True when the cells or the shown cells changed.</summary>
+    public bool Update(IReadOnlyList<TKey> wanted, int firstFree, int end, IReadOnlyList<(TKey Key, int Cell)>? others = null,
+        IReadOnlySet<int>? usable = null)
     {
         int start = Math.Max(0, firstFree);
         otherCells.Clear();
@@ -339,7 +341,7 @@ public sealed class PortraitCells<TKey> where TKey : notnull
                 otherCells.Add(others[i].Cell);
                 otherOf.TryAdd(others[i].Key, others[i].Cell);
             }
-        bool Usable(int c) => c >= start && c < end && !otherCells.Contains(c);
+        bool Usable(int c) => c >= start && c < end && !otherCells.Contains(c) && (usable is null || usable.Contains(c));
 
         nextCells.Clear();
         nextShown.Clear();

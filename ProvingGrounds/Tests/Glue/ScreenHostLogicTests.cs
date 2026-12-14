@@ -420,6 +420,22 @@ public class ScreenHostLogicTests
     }
 
     [Fact]
+    public void OnlyTheUsableCellsAreTaken()
+    {
+        // Meitou 0.28: the host's spare cells (PortraitBar.SpareCells) are the only ones a mod takes; a squad member the host draws already is shown
+        // in its own cell (passed as another's pair), never given one of ours.
+        var cells = new PortraitCells<string>();
+        Assert.True(cells.Update(["a", "b", "member", "c", "d"], 0, 62, [("member", 1)], new HashSet<int> { 3, 7, 9 }));
+        Assert.Equal(new Dictionary<string, int> { ["a"] = 3, ["b"] = 7, ["c"] = 9 }, cells.Cells.ToDictionary(kv => kv.Key, kv => kv.Value));
+        Assert.True(cells.TryCell("member", out int own) && own == 1);
+        Assert.False(cells.TryCell("d", out _));
+        Assert.DoesNotContain(cells.Pairs(), p => p.Key == "member");
+        // a cell the host takes back (no longer spare) is given up; its character moves to a spare one
+        Assert.True(cells.Update(["a", "b", "c"], 0, 62, null, new HashSet<int> { 7, 9, 12 }));
+        Assert.Equal(new Dictionary<string, int> { ["a"] = 12, ["b"] = 7, ["c"] = 9 }, cells.Cells.ToDictionary(kv => kv.Key, kv => kv.Value));
+    }
+
+    [Fact]
     public void ClosingReleasesEveryCell()
     {
         var cells = new PortraitCells<string>();

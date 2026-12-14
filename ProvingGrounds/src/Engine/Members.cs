@@ -720,10 +720,17 @@ static class Members
     [Member(Part.Portraits, "PortraitBar.PortraitSize", "CAP 7.4; spike S7")]
     internal static readonly PropertyInfo? PortraitSize = PortraitBar is null ? null : AccessTools.Property(PortraitBar, "PortraitSize");
 
-    /// <summary><c>public IReadOnlyList&lt;CharacterSnapshot&gt; PortraitMembers()</c>: PortraitBar.cs:127 (the squad bar's, and the squads screen's
-    /// while open, cells 0..Count-1; TradeWindows.cs:600 starts after them).</summary>
-    [Member(Part.Portraits, "PortraitBar.PortraitMembers()", "CAP 7.4; spike S7")]
-    internal static readonly MethodInfo? PortraitMembers = PortraitBar is null ? null : AccessTools.Method(PortraitBar, "PortraitMembers", Type.EmptyTypes);
+    /// <summary><c>public IReadOnlyList&lt;(CharacterSnapshot Member, int Cell)&gt; MemberCells()</c> (Meitou 0.28, PortraitBar.cs:167): the characters
+    /// whose portraits the host draws (the squad bar's, and the squads screen's while open), each with its atlas cell; a character keeps its cell after
+    /// it stops being shown. Our windows show such a character in that cell.</summary>
+    [Member(Part.Portraits, "PortraitBar.MemberCells()", "CAP 7.4; spike S7")]
+    internal static readonly MethodInfo? MemberCells = PortraitBar is null ? null : AccessTools.Method(PortraitBar, "MemberCells", Type.EmptyTypes);
+
+    /// <summary><c>public IEnumerable&lt;int&gt; SpareCells()</c> (Meitou 0.28, PortraitBar.cs:184): the cells no portrait character holds, for the
+    /// atlas's other users (the character trade rows, a code mod's portraits), then the conversation's two while none shows. Our windows take only
+    /// these (the trading window's own taken out).</summary>
+    [Member(Part.Portraits, "PortraitBar.SpareCells()", "CAP 7.4; spike S7")]
+    internal static readonly MethodInfo? SpareCells = PortraitBar is null ? null : AccessTools.Method(PortraitBar, "SpareCells", Type.EmptyTypes);
 
     /// <summary><c>public (CharacterId Npc, CharacterId Player)? DialoguePortraitCharacters()</c>: PortraitBar.cs:146; non-null while a conversation
     /// shows its two portraits in cells 30 and 31 (GameHost.Characters.cs:309-317).</summary>
