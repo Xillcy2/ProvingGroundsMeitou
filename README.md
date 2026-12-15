@@ -19,9 +19,9 @@ Canonical source destination: https://github.com/Xillcy2/ProvingGroundsMeitou
 
 ## Build
 
-Needs the .NET 11 SDK and Meitou 0.28.2 installed (the mod is built for the newest Meitou only; the build references that game's
+Needs the .NET 11 SDK and Meitou 0.29.0 installed (the mod is built for the newest Meitou only; the build references that game's
 `MeitouClient.dll`, `Meitou.Simulation.dll`, `Meitou.Data.dll`, `Meitou.Core.dll` and `0Harmony.dll` and does not copy them).
-`Directory.Build.props` looks for it in `%LOCALAPPDATA%\Meitou\versions\0.28.2`; another folder:
+`Directory.Build.props` looks for it in `%LOCALAPPDATA%\Meitou\versions\0.29.0`; another folder:
 `dotnet build -p:GameDir=<folder holding MeitouClient.dll>`.
 
 ```

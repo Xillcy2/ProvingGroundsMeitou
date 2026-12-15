@@ -343,14 +343,23 @@ static class Members
 
     // ---------- freedom contracts (task 6.4a): src/Engine/Recruiting.cs. Meitou 0.17.3 (fa34a1b); CAP 15 "Recruit" ----------
 
-    /// <summary><c>internal bool DialogueSystem.JoinPlayer(World world, int slot, CharacterCold talker)</c>: src/Meitou.Simulation/Dialogue/
-    /// DialogueSystem.Recruit.cs:93-131: the character at <c>slot</c> leaves its squad and joins the player's active squad (a new blank squad when
-    /// it is full) as a player character (faction, squad, IsPlayer, AI and jobs cleared, uniforms dropped, Save = null); false with no active squad.
-    /// <c>talker</c> is not read in 0.17.3. Meitou's own recruits call it after the faction cap check (Recruit :30-36, GiveSlaves :157-160: Release
-    /// first). Called on the world's DialogueSystem through a delegate; not a patch target.</summary>
-    [Member(Part.Recruitment, "DialogueSystem.JoinPlayer(World, Int32, CharacterCold)", "CAP 15 (Recruit); PA §2.19")]
+    /// <summary><c>internal static bool DialogueSystem.JoinPlayer(World world, PopulationData data, int slot, PlayerSeat seat, CharacterCold? talker =
+    /// null)</c>: src/Meitou.Simulation/Dialogue/DialogueSystem.Recruit.cs (Meitou 0.29.0): the character at <c>slot</c> joins the recruit squad of
+    /// <c>seat</c> (single player: the seat's active squad; a new blank squad when it is full or one the seat may not control) as a player character
+    /// of the seat's faction; false with no such squad. Meitou 0.29.0 removed the instance <c>JoinPlayer(World, int, CharacterCold)</c> this part
+    /// called before (it was <c>JoinPlayer(world, _data, slot, world.Players.SeatOrFirst(world.Players.OfOrFirst(talker)))</c>). Meitou's own recruits
+    /// call it after the faction cap check (Recruit, GiveSlaves: Release first). Called through a delegate; not a patch target.</summary>
+    [Member(Part.Recruitment, "DialogueSystem.JoinPlayer(World, PopulationData, Int32, PlayerSeat, CharacterCold)", "CAP 15 (Recruit); PA §2.19")]
     internal static readonly MethodInfo? JoinPlayer = AccessTools.Method(typeof(Meitou.Simulation.Dialogue.DialogueSystem), "JoinPlayer",
-        [typeof(Meitou.Simulation.World), typeof(int), typeof(Meitou.Simulation.CharacterCold)]);
+        [typeof(Meitou.Simulation.World), typeof(Meitou.Simulation.Population.PopulationData), typeof(int), typeof(Meitou.Simulation.Player.PlayerSeat),
+            typeof(Meitou.Simulation.CharacterCold)]);
+
+    /// <summary><c>internal PlayerSeat PlayerRoster.SeatOrFirst(CharacterCold c)</c>: src/Meitou.Simulation/Player/PlayerRoster.cs: the seat of the
+    /// player faction <c>c</c> is of, else the first seat (single player: the player's one seat). The seat the removed <c>JoinPlayer(World, int,
+    /// CharacterCold)</c> recruited into; <see cref="JoinPlayer"/>'s seat.</summary>
+    [Member(Part.Recruitment, "PlayerRoster.SeatOrFirst(CharacterCold)", "CAP 15 (Recruit); PA §2.19")]
+    internal static readonly MethodInfo? SeatOrFirst = AccessTools.Method(typeof(Meitou.Simulation.Player.PlayerRoster), "SeatOrFirst",
+        [typeof(Meitou.Simulation.CharacterCold)]);
 
     // ---------- reward items (task 5.2a): src/Engine/Items.cs. Meitou 0.17.3 (fa34a1b); CAP 10 "Trap: the fighter is not rebuilt" ----------
 

@@ -20,7 +20,8 @@ namespace ProvingGrounds.Engine;
 //   ou->player->recruit(prisoner, false) (:50) .. Recruit(): the faction cap (SquadManagement.CappedHeads(world) <
 //                                         data.Bodies.Constants.MaxFactionSize, as the game's Recruit / GiveSlaves read it); a caged prisoner released first (Cages.Release: FixtureRegistry.Release,
 //                                         releaser -1, no crime, not escaped: the cage unlocked and emptied, the prisoner at its exit); then
-//                                         DialogueSystem.JoinPlayer(world, slot, talker). A JoinPlayer that refuses (no active squad) puts the
+//                                         DialogueSystem.JoinPlayer(world, data, slot, the talker's seat, talker) (Meitou 0.29.0; the seat is
+//                                         PlayerRoster.SeatOrFirst(talker), as the removed JoinPlayer(world, slot, talker) chose it). A JoinPlayer that refuses (no active squad) puts the
 //                                         prisoner back in its cage (Cages.PutInCage: Imprison locks it), so a failed recruit leaves a prisoner, as
 //                                         Kenshi's failed recruit leaves one
 //   prisoner->setPrisonMode(false, NULL) (:120) .. the release above (before the join: it must leave the cage, GiveSlaves' order)
@@ -29,7 +30,8 @@ namespace ProvingGrounds.Engine;
 // (fake-tested); this class is the binding.
 static class Recruiting
 {
-    static Func<DialogueSystem, World, int, CharacterCold, bool>? joinPlayer;
+    static Func<World, PopulationData, int, Meitou.Simulation.Player.PlayerSeat, CharacterCold?, bool>? joinPlayer;
+    static Func<Meitou.Simulation.Player.PlayerRoster, CharacterCold, Meitou.Simulation.Player.PlayerSeat>? seatOf;
     static bool bound, missingLogged;
 
     /// <summary>The by-name members of the part that did not resolve (empty: all present).</summary>
@@ -50,9 +52,10 @@ static class Recruiting
         bound = true;
         try
         {
-            if (Members.JoinPlayer is { } j)
+            if (Members.JoinPlayer is { } j && Members.SeatOrFirst is { } s)
             {
-                joinPlayer = j.CreateDelegate<Func<DialogueSystem, World, int, CharacterCold, bool>>();
+                joinPlayer = j.CreateDelegate<Func<World, PopulationData, int, Meitou.Simulation.Player.PlayerSeat, CharacterCold?, bool>>();
+                seatOf = s.CreateDelegate<Func<Meitou.Simulation.Player.PlayerRoster, CharacterCold, Meitou.Simulation.Player.PlayerSeat>>();
                 return;
             }
             PartOff(string.Join(", ", Missing()) + " not found");
@@ -60,6 +63,7 @@ static class Recruiting
         catch (Exception e)
         {
             joinPlayer = null;
+            seatOf = null;
             PartOff($"{e.GetType().Name}: {e.Message}");
         }
     }
@@ -112,7 +116,7 @@ static class Recruiting
         public bool IsImprisoned() => cold!.IsImprisoned;
         public bool RememberCage() => (cage = cold!.InWhat is { } held ? world.Fixtures.Find(held) : null) is not null;
         public bool Release() => Cages.Release(world, prisoner);
-        public bool JoinPlayer() => joinPlayer!(dialogue!, world, slot, talker!);
+        public bool JoinPlayer() => joinPlayer!(world, data, slot, seatOf!(world.Players, talker!), talker);
         public bool IsPlayer() => cold!.IsPlayer;
         public bool PutBack() => cage is not null && Cages.PutInCage(world, prisoner, cage);
         public void Log(string line)

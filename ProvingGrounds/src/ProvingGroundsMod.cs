@@ -7,7 +7,7 @@ namespace ProvingGrounds;
 
 public sealed class ProvingGroundsMod : IMod
 {
-    internal const string Version = "0.4.3";
+    internal const string Version = "0.4.4";
     internal static ModContext? Ctx;
     internal static Meitou.Simulation.Population.PopulationData? Data;
 

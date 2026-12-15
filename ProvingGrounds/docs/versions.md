@@ -1,7 +1,7 @@
 # Meitou versions (task 9.3d, 2026-11-17)
 
 **Since 0.3.0 (2026-11-25) the mod is built for the newest Meitou only (owner rule: nobody plays an older Meitou). Today: one net11.0 build
-against Meitou 0.28.2, `"apiVersion": 9`, `"gameVersion": ">=0.28.2"` (0.4.3). The sections before "Meitou 0.23.1 only
+against Meitou 0.29.0, `"apiVersion": 9`, `"gameVersion": ">=0.29.0"` (0.4.4). The sections before "Meitou 0.23.1 only
 (0.3.0)" are the history of 0.2.x, which ran one build on every game from 0.17.3.**
 
 Which Meitou games Proving Grounds for Meitou runs on, how that was checked, and what differs between them. Decision D1 says "Meitou
@@ -182,6 +182,21 @@ rebind differences as before (not new); RefCheck of both DLLs OK and JitAll 0 pr
 `START="Scratch Test"`): a fight to the death between a caged Dust Bandit and a squad member (released by its handler, walked to the ring, the
 bandit finished by the winner, the report right, no "Could not secure" message, unrated, Bloodsport during it and Ringside Aid after) and a
 plain rated knock-out bout between squad members.
+
+## Meitou 0.29.0 (0.4.4, 2026-12-14)
+
+Meitou 0.29.0 removed the instance `DialogueSystem.JoinPlayer(World, int, CharacterCold)` that the prisoner recruit called. The recruit now
+goes through the static `JoinPlayer(World, PopulationData, int, PlayerSeat, CharacterCold? talker = null)` (in multiplayer it puts the recruit in
+the talker's squad when the talker's player may order it). On 0.29.0, 0.4.3 found no JoinPlayer, so the recruitment part was off: "Grant
+Freedom" read "Recruitment Unavailable" and no prisoner could be recruited. 0.4.4 binds the new method (Members.JoinPlayer) and the seat the
+old method chose, `PlayerRoster.SeatOrFirst(CharacterCold)` (Members.SeatOrFirst), and passes the talker. Single player: the same seat and the
+same squad as before. Built against 0.29.0, `"apiVersion": 9`, `"gameVersion": ">=0.29.0"`.
+
+**Checks of 0.4.4 (all on 0.29.0, 2026-12-14):** build 0 errors; unit tests 2,569 pass; `PgCheck hooks` 351 rows OK (the new SeatOrFirst
+row); `PgCheck engine` 40 OK; `PgCheck ui` 2,580 PASS; JitAll 0 problems; BindDiff: JoinPlayer and SeatOrFirst resolve (0.4.3 on 0.29.0:
+JoinPlayer NULL); the game's own mod loader in a headless game with the other code mods on. New `PgCheck recruit <save folder>`: a real
+recruit through `Recruiting.Recruit` on a copy of a populated save (the part binds, outcome Joined, the recruit is a player character of the
+player's faction in the active squad, one more head, money untouched, still a player character 30 ticks later): all PASS.
 
 ## Meitou 0.28.2 (0.4.3, 2026-12-14)
 
